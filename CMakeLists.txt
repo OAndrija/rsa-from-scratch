@@ -22,7 +22,5 @@ qt_add_executable(vaja1
         src/gui/main.cpp
         src/gui/MainWindow.h
         src/gui/MainWindow.cpp
-        src/gui/MainWindow.h
-        src/gui/MainWindow.cpp
 )
 target_link_libraries(vaja1 PRIVATE vaja1_core Qt6::Widgets Qt6::Concurrent)

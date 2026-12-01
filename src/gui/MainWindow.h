@@ -1,34 +1,33 @@
 #ifndef VAJA1_MAINWINDOW_H
 #define VAJA1_MAINWINDOW_H
 
-// src/gui/MainWindow.h
-#pragma once
 #include <QMainWindow>
+#include <functional>
+
 #include "core/LCG.h"
 
-class QSpinBox; class QComboBox; class QLineEdit; class QPlainTextEdit; class QPushButton;
+class QLineEdit;
+class QPlainTextEdit;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
+
 public:
     explicit MainWindow(QWidget* parent = nullptr);
 
-private slots:
-    void onGeneratePrime();
-    void onRunKeygenBenchmark();
-
 private:
+    QWidget* createLcgTab();
     QWidget* createPrimeTab();
+    QWidget* createRsaTab();
+    QWidget* createFileTab();
     QWidget* createBenchmarkTab();
 
-    LCG lcg;   // the GUI owns the generator, like ConsoleApp did
+    void log(const QString& text);
+    bool readNumber(QLineEdit* edit, const QString& name, unsigned long long max, unsigned long long& out);
+    void runInBackground(QWidget* toDisable, std::function<QString()> job);
 
-    QSpinBox* bitsSpin = nullptr;
-    QComboBox* methodCombo = nullptr;
-    QSpinBox* sSpin = nullptr;
-    QLineEdit* primeResult = nullptr;
+    LCG lcg;
     QPlainTextEdit* logView = nullptr;
-    QPushButton* benchBtn = nullptr;
 };
 
 #endif //VAJA1_MAINWINDOW_H

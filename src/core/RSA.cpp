@@ -7,11 +7,20 @@
 // Generiranje RSA kljucev
 RSAKeys generate_keys(LCG& lcg, int bits, bool useMillerRabin, unsigned long long s) {
     // 1. Izberemo dva razlicna prastevila p in q z enakim stevilom bitov, torej priblizno enaki veliksoti
+    unsigned long long q = generate_prime(lcg, bits, useMillerRabin, s);
     unsigned long long p = generate_prime(lcg, bits, useMillerRabin, s);
-    unsigned long long q;
-    do {
-        q = generate_prime(lcg, bits, useMillerRabin, s);
-    } while (q == p);
+
+    unsigned long long min = min_from_bits(bits);
+    unsigned long long max = max_from_bits(bits);
+
+    while (q == p) {
+        do {
+            q += 2;
+            if (q > max) {
+                q = min + 1;
+            }
+        } while (useMillerRabin ? !miller_rabin_test(lcg, q, s) : !naive_test(q));
+    }
 
     // 2. Izracunamo n = p * q in Eulerjevo/totientno funkcijo phi
     long long n = static_cast<long long>(p * q);
