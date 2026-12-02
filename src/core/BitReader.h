@@ -2,6 +2,8 @@
 #define VAJA1_BITREADER_H
 #include <fstream>
 
+#include "BigInt.h"
+
 // https://www.geeksforgeeks.org/cpp/cpp-bitwise-operators/
 class BitReader {
     std::ifstream& input;
@@ -26,10 +28,13 @@ public:
     }
 
     // Prebere num_bits bitov in jih zdruzi v eno stevilo
-    unsigned long long read_bits(int num_bits) {
-        unsigned long long value = 0;
+    BigInt read_bits(int num_bits) {
+        BigInt value = 0;
         for (int i = 0; i < num_bits; i++) {
-            value = (value << 1) | read_bit();
+            value <<= 1;
+            if (read_bit()) {
+                bit_set(value, 0); // najnizi bit nastavimo na 1
+            }
         }
         return value;
     }

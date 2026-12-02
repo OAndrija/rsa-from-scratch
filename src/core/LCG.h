@@ -1,5 +1,6 @@
 #ifndef VAJA1_LCG_H
 #define VAJA1_LCG_H
+#include "BigInt.h"
 
 class LCG {
 private:
@@ -19,6 +20,19 @@ public:
 
     unsigned long long random(unsigned long long x, unsigned long long y) {
         return x + next() % (y - x + 1);
+    }
+
+    BigInt random(const BigInt& x, const BigInt& y) {
+        BigInt range = y - x + 1;
+        int bits = static_cast<int>(msb(range)) + 1;
+        int parts = bits / 32 + 1;
+
+        BigInt r = 0;
+        for (int i = 0; i < parts; i++) {
+            r = (r << 32) | next();
+        }
+
+        return x + r % range;
     }
 };
 

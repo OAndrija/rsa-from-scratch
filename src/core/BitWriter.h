@@ -2,6 +2,8 @@
 #define VAJA1_BITWRITER_H
 #include <fstream>
 
+#include "BigInt.h"
+
 class BitWriter {
     std::ofstream& output;
     unsigned char buffer = 0;
@@ -24,9 +26,9 @@ public:
     }
 
     // Zapise num_bits bitov stevila value, od MSB do LSB
-    void write_bits(unsigned long long value, int num_bits) {
+    void write_bits(const BigInt& value, int num_bits) {
         for (int i = num_bits - 1; i >= 0; i--) { // naj bere MSB
-            write_bit((value >> i) & 1);
+            write_bit(bit_test(value, i) ? 1 : 0);
         }
     }
 

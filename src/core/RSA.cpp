@@ -7,11 +7,11 @@
 // Generiranje RSA kljucev
 RSAKeys generate_keys(LCG& lcg, int bits, bool useMillerRabin, unsigned long long s) {
     // 1. Izberemo dva razlicna prastevila p in q z enakim stevilom bitov, torej priblizno enaki veliksoti
-    unsigned long long q = generate_prime(lcg, bits, useMillerRabin, s);
-    unsigned long long p = generate_prime(lcg, bits, useMillerRabin, s);
+    BigInt q = generate_prime(lcg, bits, useMillerRabin, s);
+    BigInt p = generate_prime(lcg, bits, useMillerRabin, s);
 
-    unsigned long long min = min_from_bits(bits);
-    unsigned long long max = max_from_bits(bits);
+    BigInt min = min_from_bits(bits);
+    BigInt max = max_from_bits(bits);
 
     while (q == p) {
         do {
@@ -23,20 +23,20 @@ RSAKeys generate_keys(LCG& lcg, int bits, bool useMillerRabin, unsigned long lon
     }
 
     // 2. Izracunamo n = p * q in Eulerjevo/totientno funkcijo phi
-    long long n = static_cast<long long>(p * q);
-    long long fi = static_cast<long long>((p - 1) * (q - 1));
+    BigInt n = p * q;
+    BigInt fi = (p - 1) * (q - 1);
 
     // 3. Nakljucno manjse liho stevilo e, tako da velja 1 < e < fi in gcd (e, fi) = 1
-    long long e, gcd, x, y;
+    BigInt e, gcd, x, y;
     do {
-        e = static_cast<long long>(lcg.random(3, fi - 1));
+        e = lcg.random(BigInt(3), fi - 1);
         extended_euclid(e, fi, gcd, x, y);
     } while (e % 2 == 0 || gcd != 1);
 
     // Step 4: Get multiplicative inverse of e mod phi => e * d = 1 (mod phi)
     // 4. Izracunamo skriti eksopnent d kot multiplikativni inverz e po modulu fi
-    std::vector<long long> solutions = modular_linear_equation_solver(e, 1, fi);
-    long long d = solutions[0]; // gcd je 1, torej ena resitev
+    std::vector<BigInt> solutions = modular_linear_equation_solver(e, 1, fi);
+    BigInt d = solutions[0]; // gcd je 1, torej ena resitev
 
     // 5. Javni kljuc P = (e, n) in privatni kljuc S = (d, n)
     RSAKeys keys;
@@ -61,7 +61,7 @@ bool save_keys(const RSAKeys& keys) {
     return true;
 }
 
-bool load_key(const std::string& filename, long long& e, long long& n) {
+bool load_key(const std::string& filename, BigInt& e, BigInt& n) {
     std::ifstream input(filename);
 
     if (!input) {
@@ -76,7 +76,7 @@ bool load_key(const std::string& filename, long long& e, long long& n) {
 // Sifriranje datotek z javnim kljucem (e, n)
 // Datoteke beremo po log2_down(n) bitov
 // Sifriran blok C je lahko najvec n-1, zato ga zapisemo z log2_up(n) biti, en bit vec kot M
-bool encrypt_file(const std::string& inputName, const std::string& outputName, long long e, long long n) {
+bool encrypt_file(const std::string& inputName, const std::string& outputName, const BigInt& e, const BigInt& n) {
     std::ifstream input(inputName, std::ios::binary);
     std::ofstream output(outputName, std::ios::binary);
 
@@ -109,8 +109,8 @@ bool encrypt_file(const std::string& inputName, const std::string& outputName, l
 
     for (unsigned long long i = 0; i < blocks; i++) {
         // Preberemo blok bitov in ga sifriramo
-        unsigned long long M = reader.read_bits(inBits);
-        unsigned long long C = modular_exponentiation(M, e, n);
+        BigInt M = reader.read_bits(inBits);
+        BigInt C = modular_exponentiation(M, e, n);
         writer.write_bits(C, outBits);
     }
 
@@ -122,7 +122,7 @@ bool encrypt_file(const std::string& inputName, const std::string& outputName, l
 // Desifriranje datotek z privatnim kljucem (d, n)
 // Beremo bloke po log2_up(n) bitov,
 // vsakega desifriramo in zapisemo nazaj z log2_down(n) biti
-bool decrypt_file(const std::string& inputName, const std::string& outputName, long long d, long long n) {
+bool decrypt_file(const std::string& inputName, const std::string& outputName, const BigInt& d, const BigInt& n) {
     std::ifstream input(inputName, std::ios::binary);
     std::ofstream output(outputName, std::ios::binary);
 
@@ -138,13 +138,13 @@ bool decrypt_file(const std::string& inputName, const std::string& outputName, l
     BitWriter writer(output);
 
     // Iz glave izvorne datoteke preberemo velikost v bajtih
-    unsigned long long fileSize = reader.read_bits(64);
+    unsigned long long fileSize = reader.read_bits(64).convert_to<unsigned long long>();
     unsigned long long bitsLeft = fileSize * 8;
 
     while (bitsLeft > 0) {
         // Preberemo sifriran blok in ga desifriramo
-        unsigned long long C = reader.read_bits(outBits);
-        unsigned long long M = modular_exponentiation(C, d, n);
+        BigInt C = reader.read_bits(outBits);
+        BigInt M = modular_exponentiation(C, d, n);
 
         int bitsToWrite = inBits;
 

@@ -2,12 +2,12 @@
 
 // Naivni test prastevilnosti
 // Za prastevilo p preverimo vsa potencialna delitelja manjsa od sqrt(p)
-bool naive_test(unsigned long long p) {
+bool naive_test(const BigInt& p) {
     if (p == 2 || p == 3) return true;
     if (p < 2 || p % 2 == 0) return false;
 
     // Potencialni delitelj, zacnemo z 3
-    unsigned long long j = 3;
+    BigInt j = 3;
 
     // Gremo od 3 do sqrt(p)
     while (j * j <= p) {
@@ -23,9 +23,9 @@ bool naive_test(unsigned long long p) {
 }
 
 // Naivno generiranje prastevil
-unsigned long long naive_generate(LCG &lcg, unsigned long long x, unsigned long long y) {
+BigInt naive_generate(LCG &lcg, const BigInt& x, const BigInt& y) {
 
-    unsigned long long p = lcg.random(x,y);
+    BigInt p = lcg.random(x,y);
 
     // Prastevilo ne more biti sodo, pa povecjamo stevilo da postane liho
     if (p % 2 == 0) {
@@ -49,11 +49,11 @@ unsigned long long naive_generate(LCG &lcg, unsigned long long x, unsigned long 
 
 // Miler rabinov test
 // s je st. ponovitev testa, vecji parametar s vecja zanesljivost
-bool miller_rabin_test(LCG &lcg, unsigned long long p, unsigned long long s) {
+bool miller_rabin_test(LCG &lcg, const BigInt& p, unsigned long long s) {
     if (p == 2 || p == 3) return true;
     if (p < 2 || p % 2 == 0) return false;
 
-    unsigned long long d = p - 1;
+    BigInt d = p - 1;
     unsigned long long k = 0;
 
     while (d % 2 == 0) {
@@ -63,8 +63,8 @@ bool miller_rabin_test(LCG &lcg, unsigned long long p, unsigned long long s) {
 
     // Test ponovimo s krat, vsakic z drugo a
     for (unsigned long long j = 1; j <= s; j++) {
-        unsigned long long a = lcg.random(2, p - 2);
-        unsigned long long x = modular_exponentiation(a, d, p); // Iscemo dokaz da je p sestavljeno
+        BigInt a = lcg.random(BigInt(2), p - 2);
+        BigInt x = modular_exponentiation(a, d, p); // Iscemo dokaz da je p sestavljeno
 
         if (x == 1) continue;
 
@@ -81,8 +81,8 @@ bool miller_rabin_test(LCG &lcg, unsigned long long p, unsigned long long s) {
 }
 
 // Generiranje prastevil z Miller-Rabinovim testom
-unsigned long long miller_rabin_generate(LCG &lcg, unsigned long long min, unsigned long long max, unsigned long long s) {
-    unsigned long long p = lcg.random(min, max);
+BigInt miller_rabin_generate(LCG &lcg, const BigInt& min, const BigInt& max, unsigned long long s) {
+    BigInt p = lcg.random(min, max);
 
     if (p % 2 == 0) {
         p++;
@@ -100,9 +100,9 @@ unsigned long long miller_rabin_generate(LCG &lcg, unsigned long long min, unsig
 }
 
 // Generira prastevilo z bits biti in metodo
-unsigned long long generate_prime(LCG& lcg, int bits, bool useMillerRabin, unsigned long long s) {
-    unsigned long long min = min_from_bits(bits);
-    unsigned long long max = max_from_bits(bits);
+BigInt generate_prime(LCG& lcg, int bits, bool useMillerRabin, unsigned long long s) {
+    BigInt min = min_from_bits(bits);
+    BigInt max = max_from_bits(bits);
 
     if (useMillerRabin) {
         return miller_rabin_generate(lcg, min, max, s);

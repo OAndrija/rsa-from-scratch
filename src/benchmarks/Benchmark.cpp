@@ -47,11 +47,11 @@ bool prime_generation_timing_test(LCG lcg) {
 
     outfile << "Bits,Naive_ns,MillerRabin_ns\n";
 
-    volatile unsigned long long sink = 0;
+    BigInt sink = 0;
 
     for (int bits = minBits; bits <= maxBits; bits++) {
-        unsigned long long min = min_from_bits(bits);
-        unsigned long long max = max_from_bits(bits);
+        BigInt min = min_from_bits(bits);
+        BigInt max = max_from_bits(bits);
 
         double naiveTotal = 0;
         double mrTotal = 0;
@@ -80,8 +80,8 @@ bool miller_rabin_s_timing_test(LCG lcg) {
     const int maxS = 20;
     const int runs = 1000;
 
-    unsigned long long min = min_from_bits(bits);
-    unsigned long long max = max_from_bits(bits);
+    BigInt min = min_from_bits(bits);
+    BigInt max = max_from_bits(bits);
 
     std::ofstream outfile("timing_s.csv");
 
@@ -91,7 +91,7 @@ bool miller_rabin_s_timing_test(LCG lcg) {
 
     outfile << "s,MillerRabin_ns\n";
 
-    volatile unsigned long long sink = 0;
+    BigInt sink = 0;
 
     for (int s = minS; s <= maxS; s++) {
         double total = 0;
@@ -123,7 +123,7 @@ bool keygen_timing_test(LCG& lcg) {
 
     outfile << "Bits_pq,Bits_n,Naive_ns,MillerRabin_ns\n";
 
-    volatile long long sink = 0;
+    BigInt sink = 0;
 
     for (int bits = minBits; bits <= maxBits; bits++) {
         // Naivna metoda
@@ -164,13 +164,13 @@ bool crypt_timing_test(LCG& lcg) {
 
     outfile << "Bits_pq,Bits_n,Encrypt_ns,Decrypt_ns\n";
 
-    volatile unsigned long long sink = 0;
+    BigInt sink = 0;
 
     for (int bits = minBits; bits <= maxBits; bits++) {
         RSAKeys keys = generate_keys(lcg, bits, true, 10);
 
         // Vnaprej pripravimo nakljucna sporocila M iz obmocja 1, n-1
-        std::vector<unsigned long long> messages(runs), ciphers(runs);
+        std::vector<BigInt> messages(runs), ciphers(runs);
         for (int i = 0; i < runs; i++) {
             messages[i] = lcg.random(1, keys.n - 1);
         }

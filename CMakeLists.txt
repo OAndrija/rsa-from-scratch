@@ -5,19 +5,20 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Concurrent)
-qt_standard_project_setup()   # turns on AUTOMOC / AUTOUIC for you
+find_package(Boost REQUIRED)
+qt_standard_project_setup()
 
-# Logic, no UI
 add_library(vaja1_core STATIC
         src/core/MathUtils.cpp
         src/core/Primes.cpp
         src/core/RSA.cpp
         src/benchmarks/Benchmark.cpp
+        src/core/BigInt.h
 )
 target_include_directories(vaja1_core PUBLIC src)
+target_link_libraries(vaja1_core PUBLIC Boost::headers)
 
 
-# Qt GU
 qt_add_executable(vaja1
         src/gui/main.cpp
         src/gui/MainWindow.h

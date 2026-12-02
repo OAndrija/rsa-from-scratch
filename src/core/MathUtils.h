@@ -7,15 +7,17 @@
 
 #include <vector>
 
-unsigned long long min_from_bits(int bits);
-unsigned long long max_from_bits(int bits);
+#include "BigInt.h"
 
-long long mod(long long a, long long n);
-int log2_down(unsigned long long n);
-int log2_up(unsigned long long n);
+BigInt min_from_bits(int bits);
+BigInt max_from_bits(int bits);
 
-void extended_euclid(long long a, long long b, long long& d, long long& x, long long& y);
-std::vector<long long> modular_linear_equation_solver(long long a, long long b, long long n);
-unsigned long long modular_exponentiation(unsigned long long a, unsigned long long b, unsigned long long n);
+BigInt mod(const BigInt& a, const BigInt& n);
+int log2_down(BigInt n);
+int log2_up(const BigInt& n);
+
+void extended_euclid(const BigInt& a, const BigInt& b, BigInt& d, BigInt& x, BigInt& y);
+std::vector<BigInt> modular_linear_equation_solver(const BigInt& a, const BigInt& b, const BigInt& n);
+BigInt modular_exponentiation(const BigInt& a, const BigInt& b, const BigInt& n);
 
 #endif //VAJA1_MATHUTILS_H
